@@ -151,7 +151,7 @@
       </article></div><div class="empty" id="empty">找不到符合條件的貓咪，試試其他分類吧。</div></div></section></main>
 <footer class="foot"><div class="wrap foot-row"><strong>貓尾草 · CATTAIL</strong><small>自由相遇，隨心互動。<br>本頁為貓尾草獨立成員介紹，資料依店員提供內容整理。</small><a href="./index.html">返回貓尾草首頁 ↗</a></div></footer>
 <dialog class="profile-dialog" id="profile-dialog" aria-label="成員完整介紹"><div class="dialog-wrap"><div class="dialog-photos" id="dialog-photos"></div><div class="dialog-paper"><button type="button" class="dialog-close" id="dialog-close" aria-label="關閉介紹">×</button><span class="dialog-role" id="dialog-role"></span><h2 class="dialog-title" id="dialog-title"></h2><div class="dialog-tags" id="dialog-tags"></div><div id="dialog-details"></div><div class="dialog-quote" id="dialog-quote"></div></div></div></dialog>
-<script src="assets/cattail-data.js?v=4"></script>
+<script src="assets/cattail-data.js?v=5"></script>
 <script>
 const profiles=cats;
 const cards=[...document.querySelectorAll('.member-card')];
@@ -178,7 +178,7 @@ function openMember(id,trigger){
  document.getElementById('dialog-role').textContent=person.role;
  const tags=document.getElementById('dialog-tags');tags.replaceChildren();person.tags.forEach(tag=>{const s=document.createElement('span');s.className='trait';s.textContent=tag;tags.append(s)});
  const details=document.getElementById('dialog-details');details.replaceChildren();
- addSection(details,'貓貓介紹',person.intro);addSection(details,'提供服務',person.service);addSection(details,'個性',person.personality);addSection(details,'喜好',person.likes);addSection(details,'限定服務',person.special);addSection(details,'補充',person.extra);
+ addSection(details,'貓貓介紹',person.intro);addSection(details,'個性',person.personality);addSection(details,'喜好',person.likes);addSection(details,'限定服務',person.special);addSection(details,'留影喵念',person.photoService);addSection(details,'魔法鯊魚診間',person.clinicService);addSection(details,'補充',person.extra);
  if(!details.childElementCount)addSection(details,'小檔案','目前尚未提供進一步介紹。');
  const quote=document.getElementById('dialog-quote');quote.textContent=person.quote||'';quote.hidden=!person.quote;
  photoBox.replaceChildren();
