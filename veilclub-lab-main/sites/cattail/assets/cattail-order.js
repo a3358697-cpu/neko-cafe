@@ -7,9 +7,9 @@ const CATTAIL_SERVICES=[
  {id:"party",name:"吸貓派對",group:"貓咪互動",price:500000,accent:"#d6e3d7",art:"paw",
   desc:"購買後請先與櫃台確認想站的位置。櫃台會宣布你「身上噴了貓草香水！」，貓咪們就會圍到你身邊。",note:"香氣有時效性，會慢慢散去。"},
  {id:"healing",name:"喵喵療程",group:"魔法鯊魚診間",price:100000,accent:"#c4dcd0",art:"bandage",
-  desc:"由治癒喵為你提供一段專屬的療癒時光，內容依治癒喵的個人特色而定。",note:"此為店內角色扮演服務。"},
+  desc:"診間的神祕療程！治癒喵會為你進行一段溫柔的療癒，內容保密，進去才知道。",note:"此為店內角色扮演服務。"},
  {id:"vaccine",name:"喵喵健康針",group:"魔法鯊魚診間",price:300000,accent:"#edcfb9",art:"care",
-  desc:"元氣補給一針，可以打給貓咪、自己或朋友。",note:"此為店內角色扮演服務。"},
+  desc:"診間的招牌服務！可以打給貓咪、自己或朋友，過程保密，打完精神滿滿。",note:"此為店內角色扮演服務。"},
  {id:"photo",name:"留影喵念",group:"現場拍攝",price:300000,accent:"#d7d8e9",art:"camera",
   desc:"基礎包含一隻貓咪，每多加一隻貓咪 +50,000 Gil。",note:"加拍貓咪的費用由櫃台確認；照片可於 Discord 領取。"}
 ];
@@ -74,7 +74,7 @@ function setPhoto(holder){
 }
 function loadPortraits(){
  if(portraitPromise)return portraitPromise;
- const portraitMap={"夏遠星":"assets/members/xia-yuan-xing.webp","一十木音也":"assets/members/yin-ye.webp","紅豆泥臭臭":"assets/members/hong-dou-ni-chou-chou.webp","晷藍":"assets/members/lan-jiu.webp","餘煙":"assets/members/yu-yan.webp","醺柒":"assets/members/xun-qi.webp","米哈獅":"assets/members/mi-ha-shi.webp","破貓":"assets/members/po-mao.webp","累累":"assets/members/lei-lei.webp","雪賢":"assets/members/xue-xue.webp","西•札伊":"assets/members/xi-zha-yi.webp","長尾貓鯊":"assets/members/sha-mao.webp","Winnie":"assets/members/winnwe.webp","奧爾古斯塔斯":"assets/members/augustus.webp","呼啊啊":"assets/members/hu-a-a.webp"};
+ const portraitMap={"夏遠星":"assets/members/xia-yuan-xing-2.webp","一十木音也":"assets/members/yin-ye.webp","紅豆泥臭臭":"assets/members/hong-dou-ni-chou-chou.webp","晷藍":"assets/members/lan-jiu.webp","餘煙":"assets/members/yu-yan.webp","醺柒":"assets/members/xun-qi.webp","米哈獅":"assets/members/mi-ha-shi.webp","破貓":"assets/members/po-mao.webp","累累":"assets/members/lei-lei.webp","雪賢":"assets/members/xue-xue.webp","西•札伊":"assets/members/xi-zha-yi.webp","長尾貓鯊":"assets/members/sha-mao.webp","Winnie":"assets/members/winnwe.webp","奧爾古斯塔斯":"assets/members/augustus.webp","呼啊啊":"assets/members/hu-a-a.webp","柴貓yuki":"assets/members/chai-mao-yuki.webp"};
  for(const person of cats){const src=portraitMap[person.name];if(!src){person.image="";person.images=[];continue}person.image=src;person.images=[src];}
  portraitPromise=Promise.resolve();
  refreshPhotos();
