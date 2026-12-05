@@ -74,7 +74,7 @@ function setPhoto(holder){
 }
 function loadPortraits(){
  if(portraitPromise)return portraitPromise;
- const portraitMap={"夏遠星":"assets/members/xia-yuan-xing-2.webp","一十木音也":"assets/members/yin-ye.webp","紅豆泥臭臭":"assets/members/hong-dou-ni-chou-chou.webp","晷藍":"assets/members/lan-jiu.webp","餘煙":"assets/members/yu-yan.webp","醺柒":"assets/members/xun-qi.webp","米哈獅":"assets/members/mi-ha-shi.webp","破貓":"assets/members/po-mao.webp","累累":"assets/members/lei-lei.webp","雪賢":"assets/members/xue-xue.webp","西•札伊":"assets/members/xi-zha-yi.webp","長尾貓鯊":"assets/members/sha-mao.webp","Winnie":"assets/members/winnwe.webp","奧爾古斯塔斯":"assets/members/augustus.webp","呼啊啊":"assets/members/hu-a-a.webp","柴貓yuki":"assets/members/chai-mao-yuki.webp"};
+ const portraitMap={"夏遠星":"assets/members/xia-yuan-xing-2.webp","一十木音也":"assets/members/yin-ye.webp","紅豆泥臭臭":"assets/members/hong-dou-ni-chou-chou.webp","晷藍":"assets/members/lan-jiu.webp","餘煙":"assets/members/yu-yan.webp","醺柒":"assets/members/xun-qi.webp","米哈獅":"assets/members/mi-ha-shi.webp","破貓":"assets/members/po-mao.webp","累累":"assets/members/lei-lei.webp","雪賢":"assets/members/xue-xue.webp","西•札伊":"assets/members/xi-zha-yi.webp","長尾貓鯊":"assets/members/sha-mao.webp","Winnie":"assets/members/winnwe.webp","奧爾古斯塔斯":"assets/members/augustus.webp","呼啊啊":"assets/members/hu-a-a.webp","柴貓yuki":"assets/members/chai-mao-yuki.webp","超大啾吉":"assets/members/chao-da-jiu-ji.webp"};
  for(const person of cats){const src=portraitMap[person.name];if(!src){person.image="";person.images=[];continue}person.image=src;person.images=[src];}
  portraitPromise=Promise.resolve();
  refreshPhotos();
