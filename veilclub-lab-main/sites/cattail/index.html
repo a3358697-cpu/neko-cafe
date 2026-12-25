@@ -1260,14 +1260,18 @@ html.ct-scrolling .ct-sway-layer{animation-play-state:paused!important}
 /* cat cards: four across on desktop, 2x2 on tablet, one column on phones */
 @media(min-width:691px){
  #behaviors .behaviors{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:1fr;max-width:520px}
- #behaviors .behaviors .behavior:nth-child(n){min-height:188px!important;padding:14px 18px 25px!important}
- #behaviors .behaviors .behavior:nth-child(n)::before{width:24px;height:9px}
- #behaviors .behaviors .behavior:nth-child(n)::after{width:30px;height:30px;top:14px;right:19px}
- #behaviors .behaviors .behavior .num{width:30px;height:30px;font-size:12px!important}
+ #behaviors .behaviors .behavior:nth-child(n){min-height:232px!important;padding:18px 20px 32px!important;font-size:15px!important;line-height:1.85!important}
+ #behaviors .behaviors .behavior:nth-child(n)::before{width:28px;height:11px}
+ #behaviors .behaviors .behavior:nth-child(n)::after{width:38px;height:38px;top:17px;right:21px}
+ #behaviors .behaviors .behavior .num{width:36px;height:36px;font-size:13.5px!important}
  #behaviors .behaviors .behavior>span:last-child{align-self:stretch;margin:auto 0;text-align:center;text-wrap:pretty}
 }
 @media(min-width:1000px){
- #behaviors .behaviors{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:18px!important;max-width:1070px}
+ #behaviors .behaviors{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:20px!important;max-width:none}
+}
+@media(min-width:691px){
+ #behaviors{padding-bottom:40px!important}
+ #rules{padding-top:40px!important}
 }
 /* chapter 2: house rules, one printed sheet */
 #rules .rules{position:relative;gap:0 44px!important;padding:26px 38px 30px;background:#f6eedd var(--ct-paper-texture) center/420px;background-blend-mode:soft-light;
