@@ -44,6 +44,10 @@ function paint(animate=false){
  const item=service[index];
  title.textContent=item.name;desc.textContent=item.desc;note.textContent=item.note||"";
  note.hidden=!item.note;
+ const extra=byId("ct-wheel-extra");
+ const clinic='<a href="https://forms.gle/zngedxnztd16F6P56" target="_blank" rel="noopener noreferrer">前往預約表單 ↗</a><p>診間預約流程：① 填寫預約表單　② 到櫃台繳費　③ 等候通知入場</p>';
+ extra.innerHTML=item.id==="healing"||item.id==="vaccine"?clinic:item.id==="photo"?"<b>取照方式</b><p>於 Discord 群內領取照片。若不希望照片公開於群內，請告知攝影的店員。</p>":"";
+ extra.hidden=!extra.innerHTML;
  price.textContent=number.format(item.price)+" Gil";
  status.textContent=String(index+1).padStart(2,"0")+" / "+String(service.length).padStart(2,"0");
  if(animate&&!modes.matches){turnUntil=Date.now()+900;runner.classList.add("running");startRun()}

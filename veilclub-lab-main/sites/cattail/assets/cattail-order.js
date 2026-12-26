@@ -11,7 +11,7 @@ const CATTAIL_SERVICES=[
  {id:"vaccine",name:"喵喵健康針",group:"魔法鯊魚診間",price:300000,accent:"#edcfb9",art:"care",
   desc:"診間的招牌服務！可以打給貓咪、自己或朋友，過程保密，打完精神滿滿。",note:"此為店內角色扮演服務。"},
  {id:"photo",name:"留影喵念",group:"現場拍攝",price:300000,accent:"#d7d8e9",art:"camera",
-  desc:"基礎包含一隻貓咪，每多加一隻貓咪 +50,000 Gil。",note:"加拍貓咪的費用由櫃台確認；照片可於 Discord 領取。"}
+  desc:"基礎包含一隻貓咪，每多加一隻貓咪 +50,000 Gil。",note:"加拍貓咪請在下方消費清單挑選；照片可於 Discord 領取。"}
 ];
 (function(){
 "use strict";
@@ -32,7 +32,12 @@ const catEntries=limitedCats.map((cat,i)=>({type:"cat",key:"cat-"+cat.sourceInde
 let mode="service",active=0,phase="BROWSE",selected=null,drag=null,dragFraction=0,run=0,wheelAt=0,clickLock=0;
 let portraitPromise=null;
 const cart=new Map();
-const entries=()=>mode==="service"?serviceEntries:catEntries;
+const photoEntries=cats.map((cat,sourceIndex)=>({cat,sourceIndex:cat.sourceIndex??sourceIndex})).filter(x=>x.cat.photoService&&!(x.cat.specialService||"").trim()).map((x,i)=>({type:"cat",photo:true,key:"photo-"+x.sourceIndex,id:x.sourceIndex,name:x.cat.name,group:x.cat.role,
+ price:300000,accent:["#d4e1d6","#e8d6c4","#e4c9cd","#d5e4df"][i%4],cat:x.cat,desc:x.cat.photoService,note:"加拍貓咪每多一隻 +50,000 Gil，請在下方消費清單挑選。"}));
+const photographers=cats.filter(c=>c.role==="攝影獅").map(c=>c.name);
+let photoCount=0;
+const linePrice=e=>e.isPhoto?300000+50000*Math.max(0,e.with.length-1):e.price*e.qty;
+const entries=()=>mode==="service"?serviceEntries:mode==="photo"?photoEntries:catEntries;
 const activeEntry=()=>entries()[active];
 function artSvg(type){
  const common='viewBox="0 0 200 210" aria-hidden="true" focusable="false" class="ct-drawing"';
@@ -51,7 +56,7 @@ function cardHTML(entry,i){
  const art=cat?'<span class="ct-cat-picture" data-photo="'+entry.cat.sourceIndex+'"><span class="ct-photo-pending">照片載入中</span></span>':artSvg(entry.art);
  return '<span class="ct-card-inner"><span class="ct-card-number"><span>CATTAIL / '+(cat?'CAT COLLECTION':'MENU CARD')+'</span><span>'+num+'</span></span>'+
  '<span class="ct-art">'+art+'</span><span class="ct-card-bottom"><span class="ct-card-type">'+safe(entry.group)+'</span>'+
- '<strong class="ct-card-name">'+safe(entry.name)+'</strong><span class="ct-card-sub">'+(cat?'貓咪限定服務':format(entry.price))+'</span></span>'+
+ '<strong class="ct-card-name">'+safe(entry.name)+'</strong><span class="ct-card-sub">'+(entry.photo?'攝影服務':cat?'貓咪限定服務':format(entry.price))+'</span></span>'+
  '<span class="ct-card-edge">'+(cat?'CAT / '+num:'MENU / '+num)+'</span></span>';
 }
 function refreshPhotos(){
@@ -124,18 +129,18 @@ function setActive(i){
  dragFraction=0;positionCards();
 }
 function setMode(next){
- if(!["service","cat"].includes(next))return;
+ if(!["service","photo","cat"].includes(next))return;
  if(phase!=="BROWSE"){
   history.replaceState({ctBrowse:true},"",basePath);
   restoreBrowse({instant:true,focus:false});
  }
  if(next===mode)return;
  mode=next;active=0;dragFraction=0;renderBrowse();
- document.body.dataset.ctMode=mode;
+ document.body.dataset.ctMode=mode==="service"?"service":"cat";
  modeButtons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));
- $("ct-mode-description").textContent=mode==="service"?"轉動跑輪，挑選一般消費項目。":"有些服務只由特定貓咪提供。先挑貓咪，再看看牠能做些什麼。";
- $("ct-browse-label").textContent=mode==="service"?"MENU / ALL SERVICES":"CATTAIL / LIMITED SERVICES";
- $("ct-counter-label").textContent=mode==="service"?"貓咪消費項目":"貓咪限定服務";
+ $("ct-mode-description").textContent=mode==="service"?"轉動跑輪，挑選一般消費項目。":mode==="photo"?"挑一位攝影獅，看看牠的拍攝風格。":"有些服務只由特定貓咪提供。先挑貓咪，再看看牠能做些什麼。";
+ $("ct-browse-label").textContent=mode==="service"?"MENU / ALL SERVICES":(mode==="photo"?"CATTAIL / PHOTO SERVICES":"CATTAIL / LIMITED SERVICES");
+ $("ct-counter-label").textContent=mode==="service"?"貓咪消費項目":(mode==="photo"?"攝影服務":"貓咪限定服務");
 }
 function paperContent(entry){
  const cat=entry.type==="cat",note=entry.note||"";
@@ -145,7 +150,7 @@ function paperContent(entry){
  const b=document.createElement("span");b.textContent=cat?"CAT "+String(entry.id+1).padStart(2,"0"):"MENU "+String(entry.index+1).padStart(2,"0");
  top.append(a,b);paper.append(top);
  const h=document.createElement("h2");h.id="ct-paper-heading";h.tabIndex=-1;h.textContent=entry.name;paper.append(h);
- const meta=document.createElement("div");meta.className="ct-paper-meta";meta.textContent=cat?"貓咪限定服務 · "+entry.group:entry.group;paper.append(meta);
+ const meta=document.createElement("div");meta.className="ct-paper-meta";meta.textContent=cat?(entry.photo?"攝影服務 · ":"貓咪限定服務 · ")+entry.group:entry.group;paper.append(meta);
  if(cat&&entry.cat.tags?.length){
   const chips=document.createElement("div");chips.className="ct-paper-tags";
   entry.cat.tags.forEach(tag=>{const el=document.createElement("span");el.textContent=tag;chips.append(el)});
@@ -154,7 +159,7 @@ function paperContent(entry){
  const desc=document.createElement("p");desc.className="ct-paper-description";desc.textContent=entry.desc;paper.append(desc);
  if(note){const n=document.createElement("p");n.className="ct-paper-note";n.textContent=note;paper.append(n)}
  const price=document.createElement("div");price.className="ct-paper-price";
- const label=document.createElement("small");label.textContent=cat?"貓咪限定服務":"單項價格";
+ const label=document.createElement("small");label.textContent=entry.photo?"留影喵念 · 基礎一隻貓咪":cat?"貓咪限定服務":"單項價格";
  const amount=document.createElement("strong");amount.textContent=format(entry.price);
  price.append(label,amount);paper.append(price);
  const actions=document.createElement("div");actions.className="ct-paper-cta";
@@ -229,44 +234,78 @@ function leaveDetail(){
 }
 function syncFromLocation(){
  const key=decodeURIComponent(location.hash.slice(1));
- const target=[...serviceEntries,...catEntries].find(x=>x.key===key);
+ const target=[...serviceEntries,...photoEntries,...catEntries].find(x=>x.key===key);
  if(!target){restoreBrowse({instant:true,focus:false});return}
- const next=target.type;
+ const next=target.photo?"photo":target.type;
  if(phase!=="BROWSE")restoreBrowse({instant:true,focus:false});
  setMode(next);
  active=entries().findIndex(x=>x.key===key);positionCards();
  openSelected({direct:true,updateHistory:false});
 }
 function addToCart(entry){
- const current=cart.get(entry.key);
- if(current)current.qty=Math.min(99,current.qty+1);
- else cart.set(entry.key,{key:entry.key,name:entry.name,group:entry.type==="cat"?"貓咪限定服務":entry.group,price:entry.price,qty:1});
+ if(entry.photo||entry.id==="photo"){
+  const key="photo#"+(++photoCount);
+  cart.set(key,{key,isPhoto:true,name:"留影喵念",qty:1,photographer:entry.photo?entry.name:"",with:[]});
+ }else{
+  const current=cart.get(entry.key);
+  if(current)current.qty=Math.min(99,current.qty+1);
+  else cart.set(entry.key,{key:entry.key,name:entry.name,group:entry.type==="cat"?"貓咪限定服務":entry.group,price:entry.price,qty:1});
+ }
  renderCart();
  const add=paper.querySelector(".ct-add");
  if(add){add.textContent="已加入，再加一份？";add.focus({preventScroll:true})}
 }
+function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
+function button(text,label,onClick){const b=el("button","",text);b.type="button";if(label)b.setAttribute("aria-label",label);b.addEventListener("click",onClick);return b}
+function photoRow(entry,n){
+ const box=el("div","ct-photo-line");box.dataset.key=entry.key;
+ const head=el("div","ct-photo-head");
+ head.append(el("b","","留影喵念（第 "+n+" 張）"),el("span","ct-cart-subtotal",format(linePrice(entry))),button("移除","移除第 "+n+" 張留影喵念",()=>{cart.delete(entry.key);renderCart()}));
+ const who=el("label","ct-photo-field","① 誰來拍");
+ const select=document.createElement("select");
+ select.append(new Option("請選擇攝影獅",""),...photographers.map(x=>new Option(x,x)));
+ select.value=entry.photographer;
+ select.addEventListener("change",()=>{entry.photographer=select.value;entry.with=entry.with.filter(x=>x!==select.value);renderCart();refocus(entry.key,"select")});
+ who.append(select);
+ const chips=el("div","ct-photo-chips");
+ cats.forEach(c=>{
+  if(c.name===entry.photographer)return;
+  const on=entry.with.includes(c.name);
+  const chip=button(c.name,"",()=>{entry.with=on?entry.with.filter(x=>x!==c.name):[...entry.with,c.name];renderCart();refocus(entry.key,'[data-cat="'+CSS.escape(c.name)+'"]')});
+  chip.dataset.cat=c.name;chip.setAttribute("aria-pressed",String(on));chips.append(chip);
+ });
+ const extra=Math.max(0,entry.with.length-1);
+ box.append(head,who,el("p","ct-photo-label","② 和誰合照（第一隻包含在基本價格，每多一隻 +50,000 Gil）"),chips,
+  el("small","",entry.with.length?"已選 "+entry.with.length+" 隻"+(extra?"，加拍 "+extra+" 隻 +"+format(extra*50000):""):"尚未選擇合照貓咪"));
+ return box;
+}
+function refocus(key,selector){$("ct-cart-lines").querySelector('[data-key="'+key+'"] '+selector)?.focus({preventScroll:true})}
+function copyText(){
+ const parts=[];
+ for(const e of cart.values())parts.push(e.isPhoto?"留影喵念(攝影:"+(e.photographer||"未指定")+"/合照:"+(e.with.join("+")||"未指定")+")":e.name+"x"+e.qty);
+ const total=[...cart.values()].reduce((n,e)=>n+linePrice(e),0);
+ return ("【貓尾草點單】"+parts.join("、")+"｜小計 "+format(total)).replace(/[\r\n]+/g," ");
+}
 function renderCart(){
  const list=$("ct-cart-lines"),empty=$("ct-cart-empty");
- const rows=[...cart.values()],total=rows.reduce((sum,x)=>sum+x.price*x.qty,0);
+ const rows=[...cart.values()],total=rows.reduce((sum,x)=>sum+linePrice(x),0);
  list.replaceChildren();empty.hidden=rows.length>0;
+ let photo=0;
  for(const entry of rows){
-  const row=document.createElement("div");row.className="ct-cart-line";
-  const heading=document.createElement("div");const name=document.createElement("b");name.textContent=entry.name;
-  const group=document.createElement("small");group.textContent=entry.group;heading.append(name,group);
-  const qty=document.createElement("div");qty.className="ct-cart-qty";
-  const minus=document.createElement("button");minus.type="button";minus.textContent="−";minus.setAttribute("aria-label","減少 "+entry.name);
-  minus.addEventListener("click",()=>changeQty(entry.key,-1));
-  const count=document.createElement("span");count.textContent=String(entry.qty);
-  const plus=document.createElement("button");plus.type="button";plus.textContent="+";plus.setAttribute("aria-label","增加 "+entry.name);
-  plus.addEventListener("click",()=>changeQty(entry.key,1));
-  qty.append(minus,count,plus);
-  const sum=document.createElement("span");sum.className="ct-cart-subtotal";sum.textContent=format(entry.price*entry.qty);
-  row.append(heading,qty,sum);list.append(row);
+  if(entry.isPhoto){list.append(photoRow(entry,++photo));continue}
+  const row=el("div","ct-cart-line");
+  const heading=el("div");heading.append(el("b","",entry.name),el("small","",entry.group));
+  const qty=el("div","ct-cart-qty");
+  qty.append(button("−","減少 "+entry.name,()=>changeQty(entry.key,-1)),el("span","",String(entry.qty)),button("+","增加 "+entry.name,()=>changeQty(entry.key,1)));
+  row.append(heading,qty,el("span","ct-cart-subtotal",format(linePrice(entry))));list.append(row);
  }
  $("ct-cart-total").textContent=format(total);
  $("ct-cart-amount").textContent=String(rows.reduce((n,x)=>n+x.qty,0));
  $("ct-copy").disabled=rows.length===0;
  $("ct-copy-status").textContent="";
+ const preview=$("ct-copy-preview");preview.hidden=!rows.length;preview.textContent=rows.length?copyText():"";
+ const bytes=new TextEncoder().encode(preview.textContent).length;
+ const warn=$("ct-copy-warn");warn.hidden=bytes<=500;warn.textContent="這串文字偏長（"+bytes+" 位元組），遊戲對話框可能會截斷，建議分兩次點。";
 }
 function changeQty(key,diff){
  const row=cart.get(key);if(!row)return;
@@ -276,12 +315,8 @@ function changeQty(key,diff){
  renderCart();
 }
 async function copyCart(){
- const rows=[...cart.values()];if(!rows.length)return;
- const total=rows.reduce((n,x)=>n+x.qty*x.price,0);
- const lines=["貓尾草｜消費項目（尚未下單）",""];
- rows.forEach(e=>lines.push(e.name+" × "+e.qty+"｜"+format(e.price*e.qty)));
- lines.push("","選購小計："+format(total),"入場費另計：50,000 Gil（含當日套餐一份）","限定服務與加購內容請現場確認。");
- const output=lines.join("\n");
+ if(!cart.size)return;
+ const output=copyText();
  let success=false;
  try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(output);success=true}}catch{}
  if(!success){
@@ -289,7 +324,7 @@ async function copyCart(){
   try{success=document.execCommand("copy")}catch{}
   box.remove();
  }
- $("ct-copy-status").textContent=success?"已複製消費清單。":"無法自動複製，請使用瀏覽器的複製功能。";
+ $("ct-copy-status").textContent=success?"已複製，可直接貼到遊戲對話框。":"無法自動複製，請選取上方文字手動複製。";
 }
 window.addEventListener("cattail:add-service",event=>{
  const entry=serviceEntries.find(s=>s.id===event.detail?.id);
