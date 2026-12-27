@@ -3,7 +3,7 @@ const CATTAIL_SERVICES=[
  {id:"can",name:"特級優質罐罐",group:"貓咪互動",price:30000,accent:"#d9e5d1",art:"can",
   desc:"投餵罐罐也許能增進感情，但請勿將店內貓咪餵成卡車。",note:"貓咪會不會靠近，還是得看牠當天的心情。"},
  {id:"chorus",name:"貓咪交響樂",group:"貓咪互動",price:100000,accent:"#e4cccd",art:"music",
-  desc:"貓咪會在你身旁大聲嚎叫，音量與時長依貓咪心情而定。",note:"附近的貓咪可能忍不住跟著合唱。"},
+  desc:"貓咪會在你身旁大聲嚎叫，音量與時長依貓咪心情而定。",note:"請在下方消費清單點選一隻貓。附近的貓咪可能忍不住跟著合唱。"},
  {id:"party",name:"吸貓派對",group:"貓咪互動",price:500000,accent:"#d6e3d7",art:"paw",
   desc:"購買後請先與櫃台確認想站的位置。櫃台會宣布你「身上噴了貓草香水！」，貓咪們就會圍到你身邊。",note:"香氣有時效性，會慢慢散去。"},
  {id:"healing",name:"喵喵療程",group:"魔法鯊魚診間",price:100000,accent:"#c4dcd0",art:"bandage",
@@ -247,6 +247,9 @@ function addToCart(entry){
  if(entry.photo||entry.id==="photo"){
   const key="photo#"+(++photoCount);
   cart.set(key,{key,isPhoto:true,name:"留影喵念",qty:1,photographer:entry.photo?entry.name:"",with:[]});
+ }else if(entry.id==="chorus"){
+  const key="chorus#"+(++photoCount);
+  cart.set(key,{key,isChorus:true,name:entry.name,price:entry.price,qty:1,cat:""});
  }else{
   const current=cart.get(entry.key);
   if(current)current.qty=Math.min(99,current.qty+1);
@@ -280,10 +283,23 @@ function photoRow(entry,n){
   el("small","",entry.with.length?"已選 "+entry.with.length+" 隻"+(extra?"，加拍 "+extra+" 隻 +"+format(extra*50000):""):"尚未選擇合照貓咪"));
  return box;
 }
+function chorusRow(entry,n){
+ const box=el("div","ct-photo-line");box.dataset.key=entry.key;
+ const head=el("div","ct-photo-head");
+ head.append(el("b","",entry.name+"（第 "+n+" 首）"),el("span","ct-cart-subtotal",format(entry.price)),button("移除","移除第 "+n+" 首"+entry.name,()=>{cart.delete(entry.key);renderCart()}));
+ const chips=el("div","ct-photo-chips");
+ cats.forEach(c=>{
+  const on=entry.cat===c.name;
+  const chip=button(c.name,"",()=>{entry.cat=on?"":c.name;renderCart();refocus(entry.key,'[data-cat="'+CSS.escape(c.name)+'"]')});
+  chip.dataset.cat=c.name;chip.setAttribute("aria-pressed",String(on));chips.append(chip);
+ });
+ box.append(head,el("p","ct-photo-label","點選一隻貓咪為你高歌"),chips,el("small","",entry.cat?"已選 "+entry.cat:"尚未選擇貓咪"));
+ return box;
+}
 function refocus(key,selector){$("ct-cart-lines").querySelector('[data-key="'+key+'"] '+selector)?.focus({preventScroll:true})}
 function copyText(){
  const parts=[];
- for(const e of cart.values())parts.push(e.isPhoto?"留影喵念(攝影:"+(e.photographer||"未指定")+"/合照:"+(e.with.join("+")||"未指定")+")":e.name+"x"+e.qty);
+ for(const e of cart.values())parts.push(e.isChorus?e.name+"(貓:"+(e.cat||"未指定")+")":e.isPhoto?"留影喵念(攝影:"+(e.photographer||"未指定")+"/合照:"+(e.with.join("+")||"未指定")+")":e.name+"x"+e.qty);
  const total=[...cart.values()].reduce((n,e)=>n+linePrice(e),0);
  return ("【貓尾草點單】"+parts.join("、")+"｜小計 "+format(total)).replace(/[\r\n]+/g," ");
 }
@@ -291,9 +307,10 @@ function renderCart(){
  const list=$("ct-cart-lines"),empty=$("ct-cart-empty");
  const rows=[...cart.values()],total=rows.reduce((sum,x)=>sum+linePrice(x),0);
  list.replaceChildren();empty.hidden=rows.length>0;
- let photo=0;
+ let photo=0,song=0;
  for(const entry of rows){
   if(entry.isPhoto){list.append(photoRow(entry,++photo));continue}
+  if(entry.isChorus){list.append(chorusRow(entry,++song));continue}
   const row=el("div","ct-cart-line");
   const heading=el("div");heading.append(el("b","",entry.name),el("small","",entry.group));
   const qty=el("div","ct-cart-qty");
