@@ -137,6 +137,7 @@ function setMode(next){
  if(next===mode)return;
  mode=next;active=0;dragFraction=0;renderBrowse();
  document.body.dataset.ctMode=mode==="service"?"service":"cat";
+ positionCards();
  modeButtons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));
  $("ct-mode-description").textContent=mode==="service"?"轉動跑輪，挑選一般消費項目。":mode==="photo"?"挑一位攝影獅，看看牠的拍攝風格。":"有些服務只由特定貓咪提供。先挑貓咪，再看看牠能做些什麼。";
  $("ct-browse-label").textContent=mode==="service"?"MENU / ALL SERVICES":(mode==="photo"?"CATTAIL / PHOTO SERVICES":"CATTAIL / LIMITED SERVICES");
