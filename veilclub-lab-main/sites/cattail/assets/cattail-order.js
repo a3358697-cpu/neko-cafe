@@ -79,7 +79,7 @@ function setPhoto(holder){
 }
 function loadPortraits(){
  if(portraitPromise)return portraitPromise;
- const portraitMap={"夏遠星":"assets/staff/staff1.webp","一十木音也":"assets/staff/staff2.webp","紅豆泥臭臭":"assets/staff/staff3.webp","晷藍":"assets/staff/staff4.webp","餘煙":"assets/staff/staff5.webp","醺柒":"assets/staff/staff6.webp","西瓜牛奶":"assets/staff/staff7.webp","米哈獅":"assets/staff/staff8.webp","破貓":"assets/staff/staff9.webp","累累":"assets/staff/staff10.webp","雪賢":"assets/staff/staff11.webp","長尾貓鯊":"assets/staff/staff12.webp","Winnie":"assets/staff/staff13.webp","奧爾古斯塔斯":"assets/staff/staff14.webp","柴貓yuki":"assets/staff/staff15.webp","超大啾吉":"assets/staff/staff16.webp","Vinaz（維奈斯）":"assets/staff/staff17.webp","呼啊啊":"assets/staff/staff18.webp"};
+ const portraitMap={"夏遠星":"assets/staff/staff1.webp","一十木音也":"assets/staff/staff2.webp","紅豆泥臭臭":"assets/staff/staff3.webp","晷藍":"assets/staff/staff4.webp","餘煙":"assets/staff/staff5.webp","醺柒":"assets/staff/staff6.webp","西瓜牛奶":"assets/staff/staff7.webp","米哈獅":"assets/staff/staff8.webp","破貓":"assets/staff/staff9.webp","累累":"assets/staff/staff10.webp","雪賢":"assets/staff/staff11.webp","長尾鯊貓":"assets/staff/staff12.webp","Winnie":"assets/staff/staff13.webp","奧爾古斯塔斯":"assets/staff/staff14.webp","柴貓yuki":"assets/staff/staff15.webp","超大啾吉":"assets/staff/staff16.webp","Vinaz（維奈斯）":"assets/staff/staff17.webp","呼啊啊":"assets/staff/staff18.webp"};
  for(const person of cats){const src=portraitMap[person.name];if(!src){person.image="";person.images=[];continue}person.image=src;person.images=[src];}
  portraitPromise=Promise.resolve();
  refreshPhotos();
